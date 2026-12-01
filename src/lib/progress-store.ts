@@ -241,10 +241,15 @@ export const progressRepo = {
     scheduleCommit();
   },
   importProgress(imported: ProgressMap, mode: "merge" | "replace"): void {
-    const next = mode === "merge" ? { ...snapshot(), ...imported } : imported;
-    pending.clear();
-    pendingReset = true;
-    for (const [id, entry] of Object.entries(next)) pending.set(id, entry);
+    if (mode === "replace") {
+      pending.clear();
+      pendingReset = true;
+    }
+
+    for (const [id, entry] of Object.entries(imported)) {
+      pending.set(id, entry);
+    }
+
     view = null;
     notify();
     scheduleCommit();
