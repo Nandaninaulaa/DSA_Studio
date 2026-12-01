@@ -122,7 +122,7 @@ function ProgressPage() {
     .slice(0, 3);
 
   const recent = Object.entries(progress)
-    .filter(([, e]) => e.completedAt)
+    .filter(([id, e]) => Boolean(e.completedAt) && Boolean(PROBLEM_MAP[id]))
     .sort((a, b) => new Date(b[1].completedAt!).getTime() - new Date(a[1].completedAt!).getTime())
     .slice(0, 8);
 
