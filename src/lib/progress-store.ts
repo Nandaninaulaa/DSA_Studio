@@ -245,11 +245,9 @@ export const progressRepo = {
       pending.clear();
       pendingReset = true;
     }
-
-    for (const [id, entry] of Object.entries(imported)) {
-      pending.set(id, entry);
-    }
-
+// A merge queues only imported entries. commit() applies them to the latest
+// stored map after the lock is acquired, preserving other tabs' new entries.
+for (const [id, entry] of Object.entries(imported)) pending.set(id, entry);
     view = null;
     notify();
     scheduleCommit();

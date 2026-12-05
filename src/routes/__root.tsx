@@ -19,6 +19,9 @@ import { SidebarProvider, useSidebar } from "@/components/ui/sidebar";
 import { PersistentWorkspaceLayout } from "@/components/AppShell";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
+import { Toaster } from "@/components/ui/sonner";
+import { AuthProvider } from "@/lib/auth/AuthProvider";
+import { getCurrentUser } from "@/lib/auth/auth.functions";
 
 function NotFoundComponent() {
   return (
@@ -81,6 +84,15 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  loader: async () => {
+    try {
+      const user = await getCurrentUser();
+
+      return { user };
+    } catch {
+      return { user: null };
+    }
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -150,24 +162,30 @@ function MobileSidebarCloser() {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { user } = Route.useLoaderData();
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <SoundscapeProvider>
-          <SearchProvider>
-            <SidebarProvider>
-              <MobileSidebarCloser />
-              {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-              <PersistentWorkspaceLayout>
-                <Outlet />
-              </PersistentWorkspaceLayout>
-              <Analytics />
-              <SpeedInsights />
-            </SidebarProvider>
-          </SearchProvider>
-        </SoundscapeProvider>
-      </ThemeProvider>
+      <AuthProvider initialUser={user}>
+        <ThemeProvider>
+          <SoundscapeProvider>
+            <SearchProvider>
+              <SidebarProvider>
+                <MobileSidebarCloser />
+
+                {/* Required: nested routes render here. */}
+                <PersistentWorkspaceLayout>
+                  <Outlet />
+                </PersistentWorkspaceLayout>
+
+                <Toaster />
+                <Analytics />
+                <SpeedInsights />
+              </SidebarProvider>
+            </SearchProvider>
+          </SoundscapeProvider>
+        </ThemeProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
